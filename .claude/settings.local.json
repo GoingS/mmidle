@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__UnityMCP__manage_scene",
+      "mcp__UnityMCP__batch_execute",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ]
+  }
+}
