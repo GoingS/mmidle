@@ -1,6 +1,37 @@
 using System;
 using UnityEngine;
 
+// Region Progression Event Args
+[Serializable]
+public class RegionChangedEventArgs
+{
+    public RegionData PreviousRegion;
+    public RegionData NewRegion;
+}
+
+[Serializable]
+public class RegionUnlockedEventArgs
+{
+    public RegionData UnlockedRegion;
+}
+
+[Serializable]
+public class WaveProgressedEventArgs
+{
+    public RegionData Region;
+    public int CurrentWave;
+    public int WavesBeforeBoss;
+    public bool IsBossWave;
+}
+
+[Serializable]
+public class RegionProgressionSaveData
+{
+    public string CurrentRegionName;
+    public int CurrentWave;
+    public string[] UnlockedRegionNames;
+}
+
 public enum EnemyType
 {
     Normal,
@@ -38,16 +69,47 @@ public class RefineRequirement
     public int GoldCost;
 }
 
-[Serializable]
-public class DropTableEntry
+// Drop System
+public enum DropType
 {
-    [Tooltip("Reference to weapon, gem, or material")]
-    public ItemData itemData;
-
-    [Range(0f, 1f)]
-    public float dropChance;
-
-    [Tooltip("Min/max stack size for stackable items")]
-    public int minAmount = 1;
-    public int maxAmount = 1;
+    Weapon,
+    Gem,
+    Material,
+    Gold
 }
+
+// Player Save Data
+[Serializable]
+public class PlayerSaveData
+{
+    public int Level;
+    public int CurrentXp;
+    public int Gold;
+    public int EquippedWeaponIndex;
+    public WeaponInstanceSaveData[] OwnedWeapons;
+}
+
+[Serializable]
+public class WeaponInstanceSaveData
+{
+    public string WeaponDataName;
+    public int RefineLevel;
+    public ModifierSaveData[] Modifiers;
+    public string[] GemNames;
+}
+
+[Serializable]
+public class ModifierSaveData
+{
+    public string ModifierDataName;
+    public float Value;
+}
+
+// Combat Events
+[Serializable]
+public class EncounterStartedEventArgs
+{
+    public RegionData Region;
+    public bool IsBoss;
+}
+

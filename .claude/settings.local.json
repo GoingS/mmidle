@@ -3,7 +3,15 @@
     "allow": [
       "mcp__UnityMCP__manage_scene",
       "mcp__UnityMCP__batch_execute",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "mcp__UnityMCP__create_script",
+      "mcp__UnityMCP__read_console",
+      "mcp__UnityMCP__manage_asset",
+      "mcp__UnityMCP__refresh_unity",
+      "Bash(powershell -Command \"Get-Process | Where-Object { $_Name -like ''*Unity*'' } | Select-Object Id, ProcessName, Path\")",
+      "Bash(tasklist:*)",
+      "Bash(cmd //c \"tasklist | findstr Unity\")",
+      "Bash(cmd:*)"
     ]
   }
 }

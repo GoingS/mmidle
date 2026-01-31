@@ -12,5 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53a717bd8518b24d989149c320e646f, type: 3}
   m_Name: DropTable_Goblin
   m_EditorClassIdentifier: Assembly-CSharp::Midle.DropTableData
-  entries: []
+  entries:
+  - itemData: {fileID: 11400000, guid: 7ba12029a14c03745b68bb16918edb93, type: 2}
+    dropChance: 0.543
+    minAmount: 1
+    maxAmount: 1
   singleDrop: 1

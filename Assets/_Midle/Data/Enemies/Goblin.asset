@@ -17,5 +17,4 @@ MonoBehaviour:
   enemyType: 0
   maxHp: 80
   xpReward: 10
-  dropTable: {fileID: 0}
-  isEgg: 0
+  dropTable: {fileID: 11400000, guid: 624b51a04f83e5e4abc414d319ecdf94, type: 2}

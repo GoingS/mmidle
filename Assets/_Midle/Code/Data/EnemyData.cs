@@ -8,6 +8,11 @@ public class EnemyData : ScriptableObject
     public Sprite icon;
     public EnemyType enemyType;
 
+    [Header("Visuals")]
+    public Color overlayColor = Color.white;
+    public Sprite[] animationFrames;
+    public float frameIntervalMs = 100f;
+
     [Header("Stats")]
     public int maxHp = 100;
     public int xpReward = 10;

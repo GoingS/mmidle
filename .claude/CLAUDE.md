@@ -7,7 +7,7 @@ Unity 6 project (6000.2.12f1) - StandaloneWindows64
 - Don't create namespaces
 - Don't use var
 - Use ImportantTypes.cs file for small classes, structs and enums shared
-- Don't omit brackets for statements that use 1 line only. Except for getters and setters.
+- Always use braces for if/else/foreach blocks, even single-line statements.
 - Keep small classes used by another class inside the bigger class
 - Start private field name with underscore
 - Start public field name with bigger case
