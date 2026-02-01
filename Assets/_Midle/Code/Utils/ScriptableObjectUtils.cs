@@ -1,54 +1,68 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class ScriptableObjectUtils
 {
-    private const string RegionsPath = "Data/Regions";
+    private const string DATA_PATH = "";
 
-    private static RegionData[] _allRegions;
-    public static RegionData[] AllRegions
+    private static readonly Dictionary<Type, ScriptableObject[]> _cache = new Dictionary<Type, ScriptableObject[]>();
+
+    // === GENERIC METHODS ===
+
+    public static T[] GetAll<T>() where T : ScriptableObject
     {
-        get
+        Type type = typeof(T);
+
+        if (_cache.TryGetValue(type, out ScriptableObject[] cached))
         {
-            if (_allRegions == null || _allRegions.Length == 0)
-            {
-                _allRegions = Resources.LoadAll<RegionData>(RegionsPath);
-            }
-            return _allRegions;
+            return cached as T[];
         }
+
+        T[] loaded = Resources.LoadAll<T>(DATA_PATH);
+        _cache[type] = loaded;
+        return loaded;
     }
 
-    public static RegionData GetFirstRegion()
+    public static T Get<T>() where T : ScriptableObject
     {
-        RegionData[] regions = AllRegions;
-        if (regions == null || regions.Length == 0)
+        T[] all = GetAll<T>();
+        if (all != null && all.Length > 0)
         {
-            return null;
+            return all[0];
         }
+        return null;
+    }
 
-        // Find region with no predecessor (starting region)
-        foreach (RegionData region in regions)
+    public static T Get<T>(string name) where T : ScriptableObject
+    {
+        T[] all = GetAll<T>();
+        if (all == null) return null;
+        foreach (T item in all)
         {
-            bool hasPredecessor = false;
-            foreach (RegionData other in regions)
-            {
-                if (other.nextRegion == region)
-                {
-                    hasPredecessor = true;
-                    break;
-                }
-            }
-            if (!hasPredecessor)
-            {
-                return region;
-            }
+            if (item.name == name) return item;
         }
+        return null;
+    }
 
-        // Fallback to first in array
-        return regions[0];
+    public static T Get<T>(Predicate<T> predicate) where T : ScriptableObject
+    {
+        T[] all = GetAll<T>();
+        if (all == null) return null;
+        foreach (T item in all)
+        {
+            if (predicate(item)) return item;
+        }
+        return null;
     }
 
     public static void ClearCache()
     {
-        _allRegions = null;
+        _cache.Clear();
+    }
+
+    public static void ClearCache<T>() where T : ScriptableObject
+    {
+        _cache.Remove(typeof(T));
     }
 }

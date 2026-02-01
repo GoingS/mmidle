@@ -7,14 +7,9 @@ public class Bootstrapper : MonoBehaviour
 
     private GameManager _gameManager;
 
-    private void Awake()
+    private void Start()
     {
         InitializeServices();
-    }
-
-    private void Update()
-    {
-        _gameManager?.Update(Time.deltaTime);
     }
 
     private void InitializeServices()
@@ -22,8 +17,8 @@ public class Bootstrapper : MonoBehaviour
         ServiceContainer container = ServiceContainer.Instance;
 
         // Load regions from Resources
-        RegionData[] allRegions = ScriptableObjectUtils.AllRegions;
-        RegionData startingRegion = ScriptableObjectUtils.GetFirstRegion();
+        RegionData[] allRegions = ScriptableObjectUtils.GetAll<RegionData>();
+        RegionData startingRegion = ScriptableObjectUtils.Get<RegionData>();
 
         // 1. Register SceneReferences
         container.RegisterInstance(_sceneReferences);
@@ -38,7 +33,8 @@ public class Bootstrapper : MonoBehaviour
 
         // 4. Create & register Player
         Player player = new Player();
-        player.Initialize();
+        StartingInfoData startingInfo = ScriptableObjectUtils.Get<StartingInfoData>();
+        player.Initialize(startingInfo);
         container.RegisterInstance(player);
 
         // 5. Create & register DropSubsystem
@@ -48,15 +44,36 @@ public class Bootstrapper : MonoBehaviour
 
         // 6. Create & register CombatSubsystem
         CombatSubsystem combatSubsystem = new CombatSubsystem();
-        combatSubsystem.Initialize(player, dropSubsystem, regionProgression);
+        combatSubsystem.Initialize(player, dropSubsystem);
         container.RegisterInstance(combatSubsystem);
 
+        // 6b. Create & register RefinementSubsystem
+        RefinementSubsystem refinementSubsystem = new RefinementSubsystem();
+        refinementSubsystem.Initialize(player);
+        container.RegisterInstance(refinementSubsystem);
+
         // 7. Create & register GameManager
-        _gameManager = new GameManager();
-        _gameManager.Initialize(regionProgression, combatSubsystem, _sceneReferences);
+        _gameManager = _sceneReferences.GameManager;
+        _gameManager.Initialize(regionProgression, combatSubsystem, _sceneReferences, player);
         container.RegisterInstance(_gameManager);
 
-        // 8. Initialize subsystems
+        // 8. Initialize CombatArenaController
+        _sceneReferences.CombatArenaController.Initialize(_sceneReferences, combatSubsystem);
+
+        // 9. Initialize UI
+        _sceneReferences.UIRegionViewer.Initialize();
+        container.RegisterInstance(_sceneReferences.UIRegionViewer);
+
+        //_sceneReferences.UIRefinementPanel.Initialize(refinementSubsystem, player);
+        //container.RegisterInstance(_sceneReferences.UIRefinementPanel);
+
+        _sceneReferences.UIInventoryView.Initialize(player);
+        container.RegisterInstance(_sceneReferences.UIInventoryView);
+
+        _sceneReferences.UIPlayerStats.Initialize(player);
+        container.RegisterInstance(_sceneReferences.UIPlayerStats);
+
+        // 10. Initialize subsystems
         if (startingRegion != null && regionProgression.CurrentRegion == null)
         {
             regionProgression.LoadRegion(startingRegion);
@@ -67,11 +84,11 @@ public class Bootstrapper : MonoBehaviour
             regionProgression.LoadRegion(regionProgression.CurrentRegion);
         }
 
-        Debug.Log("[Bootstrapper] All services initialized");
     }
 
     private void OnDestroy()
     {
+        _sceneReferences.CombatArenaController?.Shutdown();
         _gameManager?.Shutdown();
         ServiceContainer.ResetInstance();
     }

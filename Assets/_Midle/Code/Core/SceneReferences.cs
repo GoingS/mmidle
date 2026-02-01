@@ -3,6 +3,10 @@ using UnityEngine.UI;
 
 public class SceneReferences : MonoBehaviour
 {
+    [Header("Controllers")]
+    [SerializeField] private GameManager _gameManager;
+    [SerializeField] private CombatView _combatArenaController;
+
     [Header("Prefabs")]
     [SerializeField] private GameObject _playerPrefab;
     [SerializeField] private GameObject _enemyPrefab;
@@ -14,9 +18,21 @@ public class SceneReferences : MonoBehaviour
     [Header("Region")]
     [SerializeField] private Image _regionBackground;
 
+    [Header("UI")]
+    [SerializeField] private UIRegionViewer _uiRegionViewer;
+    [SerializeField] private UIRefinementPanel _uiRefinementPanel;
+    [SerializeField] private UIInventoryView _uiInventoryView;
+    [SerializeField] private UIPlayerStats _uiPlayerStats;
+
+    public GameManager GameManager => _gameManager;
+    public CombatView CombatArenaController => _combatArenaController;
     public GameObject PlayerPrefab => _playerPrefab;
     public GameObject EnemyPrefab => _enemyPrefab;
     public Transform EnemySpawnPoint => _enemySpawnPoint;
     public Transform PlayerSpawnPoint => _playerSpawnPoint;
     public Image RegionBackground => _regionBackground;
+    public UIRegionViewer UIRegionViewer => _uiRegionViewer;
+    public UIRefinementPanel UIRefinementPanel => _uiRefinementPanel;
+    public UIInventoryView UIInventoryView => _uiInventoryView;
+    public UIPlayerStats UIPlayerStats => _uiPlayerStats;
 }

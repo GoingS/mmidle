@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0e6847a1e82b5c429ab11ffc30b4ccc, type: 3}
+  m_Name: GemEgg
+  m_EditorClassIdentifier: Assembly-CSharp::Midle.EnemyData
+  enemyName: Gem Egg
+  icon: {fileID: 655555404, guid: 22dbf48859fcb4b4ea2e4a68794da561, type: 3}
+  enemyType: 0
+  overlayColor: {r: 1, g: 1, b: 1, a: 1}
+  animationFrames: []
+  frameIntervalMs: 100
+  maxHp: 30
+  xpReward: 3
+  dropTable: {fileID: 0}

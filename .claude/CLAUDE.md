@@ -12,6 +12,7 @@ Unity 6 project (6000.2.12f1) - StandaloneWindows64
 - Start private field name with underscore
 - Start public field name with bigger case
 - Variable names that are named after their type should contain the whole type, not just a part
+- Use bootstrapper for systems initialization, not Awake or Start
 
 ## Game Design Document
 See [.claude/GDD.md](.claude/GDD.md) for the full game design document.

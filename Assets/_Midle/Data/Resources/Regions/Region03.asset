@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d060286926491cf4f98866c15fc95326, type: 3}
+  m_Name: Region03
+  m_EditorClassIdentifier: Assembly-CSharp::Midle.RegionData
+  regionName: Region
+  background: {fileID: 1285437287, guid: 22dbf48859fcb4b4ea2e4a68794da561, type: 3}
+  requiredPlayerLevel: 3
+  enemies: []
+  spawnWeights: []
+  Waves: 1

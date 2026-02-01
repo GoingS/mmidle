@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1234567890123456701}
-  - component: {fileID: 7007670908841697454}
+  - component: {fileID: 7462634780185358710}
   m_Layer: 5
   m_Name: PlayerBase
   m_TagString: Untagged
@@ -33,7 +33,7 @@ Transform:
   - {fileID: 1234567890123456711}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7007670908841697454
+--- !u!114 &7462634780185358710
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -42,16 +42,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1234567890123456700}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cefb1266b0f0f7c4eb3fbb89af1e814a, type: 3}
+  m_Script: {fileID: 11500000, guid: adb9e7c1f7880a64cb52f880b930696b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpriteSheetAnimator
-  _spriteRenderer: {fileID: 1959830512621287295}
-  _frames:
-  - {fileID: -2141296160, guid: 98f5de473c3e5d74a905150717c86e96, type: 3}
-  - {fileID: -1011418023, guid: 98f5de473c3e5d74a905150717c86e96, type: 3}
-  - {fileID: 1796243312, guid: 98f5de473c3e5d74a905150717c86e96, type: 3}
-  - {fileID: 1538183286, guid: 98f5de473c3e5d74a905150717c86e96, type: 3}
-  _frameIntervalMs: 100
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVisual
+  _spriteImage: {fileID: 0}
 --- !u!1 &1234567890123456710
 GameObject:
   m_ObjectHideFlags: 0
@@ -128,8 +122,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 3
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_Sprite: {fileID: -2141296160, guid: 98f5de473c3e5d74a905150717c86e96, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

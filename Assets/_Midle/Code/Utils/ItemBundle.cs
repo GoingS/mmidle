@@ -65,6 +65,15 @@ public class ItemBundle : IEnumerable<ItemStack>
         Add(stack.item, stack.quantity);
     }
 
+    public void Add(ItemStack[] stackArray)
+    {
+        if (stackArray.Length == 0) return;
+        for (int i = 0; i < stackArray.Length; i++)
+        {
+            Add(stackArray[i]);
+        }
+    }
+
     public void Add(ItemBundle other)
     {
         if (other == null)
@@ -175,6 +184,12 @@ public class ItemBundle : IEnumerable<ItemStack>
     }
 
     public static ItemBundle operator +(ItemBundle bundle, ItemStack stack)
+    {
+        var result = new ItemBundle(bundle);
+        result.Add(stack);
+        return result;
+    }
+    public static ItemBundle operator +(ItemBundle bundle, ItemStack[] stack)
     {
         var result = new ItemBundle(bundle);
         result.Add(stack);

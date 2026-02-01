@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0e6847a1e82b5c429ab11ffc30b4ccc, type: 3}
+  m_Name: Occultist
+  m_EditorClassIdentifier: Assembly-CSharp::Midle.EnemyData
+  enemyName: Occultist
+  icon: {fileID: 655555404, guid: 22dbf48859fcb4b4ea2e4a68794da561, type: 3}
+  enemyType: 0
+  overlayColor: {r: 1, g: 1, b: 1, a: 1}
+  animationFrames:
+  - {fileID: 771959752, guid: 95a101bd2532e6a4b933c1999efc2f24, type: 3}
+  - {fileID: 863208961, guid: 95a101bd2532e6a4b933c1999efc2f24, type: 3}
+  - {fileID: 615524480, guid: 95a101bd2532e6a4b933c1999efc2f24, type: 3}
+  - {fileID: 863208961, guid: 95a101bd2532e6a4b933c1999efc2f24, type: 3}
+  frameIntervalMs: 100
+  maxHp: 40
+  xpReward: 5
+  DropTable:
+    Entries:
+    - Item: {fileID: 11400000, guid: b1a2c3d4e5f6789012345678901234b7, type: 2}
+      DropChance: 0.452
+      MinAmount: 1
+      MaxAmount: 1
+    - Item: {fileID: 11400000, guid: bde8fd4c3e57c494b8bcc769c843bf98, type: 2}
+      DropChance: 0.452
+      MinAmount: 1
+      MaxAmount: 1

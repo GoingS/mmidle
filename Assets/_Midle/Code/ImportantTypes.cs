@@ -16,19 +16,9 @@ public class RegionUnlockedEventArgs
 }
 
 [Serializable]
-public class WaveProgressedEventArgs
-{
-    public RegionData Region;
-    public int CurrentWave;
-    public int WavesBeforeBoss;
-    public bool IsBossWave;
-}
-
-[Serializable]
 public class RegionProgressionSaveData
 {
     public string CurrentRegionName;
-    public int CurrentWave;
     public string[] UnlockedRegionNames;
 }
 
@@ -64,7 +54,7 @@ public enum ModifierType
 public class RefineRequirement
 {
     [Tooltip("Materials required for this refine level")]
-    public RefineMaterialData[] materials;
+    public ItemBundle Items;
     public int[] MaterialAmounts;
     public int GoldCost;
 }
@@ -111,5 +101,41 @@ public class EncounterStartedEventArgs
 {
     public RegionData Region;
     public bool IsBoss;
+}
+
+// Refinement System
+public enum RefinementFailureReason
+{
+    None,
+    RequirementsNotMet,
+    RefineFailed
+}
+
+[Serializable]
+public class RefinementResult
+{
+    public bool Success;
+    public RefinementFailureReason FailureReason;
+    public int OldLevel;
+    public int NewLevel;
+    public WeaponInstance DestroyedWeapon;
+
+    public RefinementResult(bool success, int oldLevel, int newLevel)
+    {
+        Success = success;
+        FailureReason = RefinementFailureReason.None;
+        OldLevel = oldLevel;
+        NewLevel = newLevel;
+        DestroyedWeapon = null;
+    }
+
+    public RefinementResult(bool success, RefinementFailureReason reason, WeaponInstance destroyed = null)
+    {
+        Success = success;
+        FailureReason = reason;
+        OldLevel = -1;
+        NewLevel = -1;
+        DestroyedWeapon = destroyed;
+    }
 }
 

@@ -11,7 +11,10 @@
       "Bash(powershell -Command \"Get-Process | Where-Object { $_Name -like ''*Unity*'' } | Select-Object Id, ProcessName, Path\")",
       "Bash(tasklist:*)",
       "Bash(cmd //c \"tasklist | findstr Unity\")",
-      "Bash(cmd:*)"
+      "Bash(cmd:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:pixellab.ai)",
+      "WebFetch(domain:api.pixellab.ai)"
     ]
   }
 }

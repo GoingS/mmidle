@@ -1,22 +1,27 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class GameManager
+public class GameManager : MonoBehaviour
 {
     private RegionProgressionSubsystem _regionProgression;
     private CombatSubsystem _combatSubsystem;
     private SceneReferences _sceneReferences;
+    private Player _player;
 
     public RegionProgressionSubsystem RegionProgression => _regionProgression;
     public CombatSubsystem CombatSubsystem => _combatSubsystem;
 
-    public void Initialize(RegionProgressionSubsystem regionProgression, CombatSubsystem combatSubsystem, SceneReferences sceneReferences)
+    public void Initialize(RegionProgressionSubsystem regionProgression, CombatSubsystem combatSubsystem, SceneReferences sceneReferences, Player player)
     {
         _regionProgression = regionProgression;
         _combatSubsystem = combatSubsystem;
         _sceneReferences = sceneReferences;
+        _player = player;
 
         _regionProgression.OnRegionChanged += HandleRegionChanged;
-        _regionProgression.OnWaveProgressed += HandleWaveProgressed;
+        _regionProgression.OnRegionComplete += HandleRegionComplete;
+
+        _combatSubsystem.OnEnemyDefeated += HandleEnemyDefeated;
     }
 
     public void Shutdown()
@@ -24,35 +29,74 @@ public class GameManager
         if (_regionProgression != null)
         {
             _regionProgression.OnRegionChanged -= HandleRegionChanged;
-            _regionProgression.OnWaveProgressed -= HandleWaveProgressed;
+            _regionProgression.OnRegionComplete -= HandleRegionComplete;
+        }
+
+        if (_combatSubsystem != null)
+        {
+            _combatSubsystem.OnEnemyDefeated -= HandleEnemyDefeated;
         }
     }
 
-    public void Update(float deltaTime)
+    public void Update()
     {
-        _combatSubsystem?.Update(deltaTime);
+        _combatSubsystem?.Update(Time.deltaTime);
     }
 
     private void HandleRegionChanged(RegionChangedEventArgs args)
     {
         UpdateRegionBackground(args.NewRegion);
-        StartEncounterForRegion(args.NewRegion, false);
-
-        Debug.Log($"[GameManager] Region changed from '{args.PreviousRegion?.regionName ?? "None"}' to '{args.NewRegion.regionName}'");
+        SpawnNextEnemy();
     }
 
-    private void HandleWaveProgressed(WaveProgressedEventArgs args)
+    private void HandleEnemyDefeated(EnemyInstance enemy, List<DropResult> drops, int xpAwarded)
     {
-        if (args.IsBossWave)
+        _player?.GainXp(xpAwarded);
+
+        foreach (DropResult drop in drops)
         {
-            StartEncounterForRegion(args.Region, true);
-        }
-        else
-        {
-            StartEncounterForRegion(args.Region, false);
+            switch (drop.Type)
+            {
+                case DropType.Weapon:
+                    if (drop.Item is WeaponInstance weaponInstance)
+                    {
+                        _player?.AddWeapon(weaponInstance);
+                    }
+                    break;
+                case DropType.Gold:
+                    _player?.AddGold(drop.Amount);
+                    break;
+                case DropType.Gem:
+                    if (drop.Item is GemData gemData)
+                    {
+                        _player?.AddItem(gemData, drop.Amount);
+                    }
+                    break;
+                case DropType.Material:
+                    if (drop.Item is RefineMaterialData materialData)
+                    {
+                        _player?.AddItem(materialData, drop.Amount);
+                    }
+                    break;
+            }
         }
 
-        Debug.Log($"[GameManager] Wave progressed: {args.CurrentWave}/{args.WavesBeforeBoss} (Boss: {args.IsBossWave})");
+        _regionProgression?.OnEnemyKilled();
+        SpawnNextEnemy();
+    }
+
+    private void HandleRegionComplete()
+    {
+        Debug.Log("[GameManager] Region complete - next region unlocked");
+    }
+
+    private void SpawnNextEnemy()
+    {
+        EnemyData nextEnemy = _regionProgression?.GetNextEnemy();
+        if (nextEnemy != null)
+        {
+            _combatSubsystem?.SpawnEnemy(nextEnemy);
+        }
     }
 
     private void UpdateRegionBackground(RegionData regionData)
@@ -61,10 +105,5 @@ public class GameManager
         {
             _sceneReferences.RegionBackground.sprite = regionData.background;
         }
-    }
-
-    private void StartEncounterForRegion(RegionData regionData, bool isBoss)
-    {
-        _combatSubsystem?.StartEncounter(regionData, isBoss);
     }
 }

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed3ee3f69f0b6d4aa437c538dba6643, type: 3}
+  m_Name: Sword_21Sirius
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  ItemName: Sirius Sword
+  Icon: {fileID: 21300000, guid: ba3d3393ff299f24b9884111eec43986, type: 3}
+  Description: 
+  requiredPlayerLevel: 85
+  baseDamage: 257
+  damagePerUpgrade: 10
+  attackSpeed: 1.22
+  gemSlotCount: 0
+  refineChanceTable: {fileID: 0}
+  refineRequirements:
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0
+  - Items:
+      stacks: []
+    MaterialAmounts: 
+    GoldCost: 0

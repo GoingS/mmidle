@@ -5,11 +5,9 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance { get; private set; }
 
     [Header("Panels")]
-    [SerializeField] private UIInventoryPanel inventoryPanel;
-    [SerializeField] private UIPlayerHUD playerHUD;
+    [SerializeField] private UIItemPanel _inventoryPanel;
 
-    public UIInventoryPanel Inventory => inventoryPanel;
-    public UIPlayerHUD PlayerHUD => playerHUD;
+    public UIItemPanel InventoryPanel => _inventoryPanel;
 
     private void Awake()
     {
@@ -23,6 +21,6 @@ public class UIManager : MonoBehaviour
 
     public void CloseAllPanels()
     {
-        inventoryPanel?.Close();
+        _inventoryPanel?.Close();
     }
 }
