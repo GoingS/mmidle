@@ -15,19 +15,9 @@ public class DropTable
             return null;
         }
 
-        float totalChance = 0f;
         for (int i = 0; i < Entries.Length; i++)
         {
-            totalChance += Entries[i].DropChance;
-        }
-
-        float roll = UnityEngine.Random.Range(0f, totalChance);
-        float cumulative = 0f;
-
-        for (int i = 0; i < Entries.Length; i++)
-        {
-            cumulative += Entries[i].DropChance;
-            if (roll <= cumulative)
+            if (UnityEngine.Random.value <= Entries[i].DropChance)
             {
                 return RollEntry(Entries[i]);
             }

@@ -5,7 +5,8 @@ using TMPro;
 public class UIRefinementPanel : UIPanel
 {
     [Header("Weapon Slot")]
-    [SerializeField] private UIRefinementSlot _weaponSlot;
+    [SerializeField] private UIItemSlot _weaponSlot;
+    [SerializeField] private UIItemSlot _previewSlot;
 
     [Header("Requirements Display")]
     [SerializeField] private Transform _requirementsContainer;
@@ -14,9 +15,6 @@ public class UIRefinementPanel : UIPanel
     [Header("Gold Display")]
     [SerializeField] private TMP_Text _goldCostText;
     [SerializeField] private Image _goldIcon;
-
-    [Header("Chance Display")]
-    [SerializeField] private TMP_Text _successChanceText;
 
     [Header("Refine Button")]
     [SerializeField] private Button _refineButton;
@@ -34,11 +32,12 @@ public class UIRefinementPanel : UIPanel
     [SerializeField] private UIInventoryView _inventoryView;
 
     [Header("Colors")]
-    [SerializeField] private Color _canAffordColor = Color.green;
-    [SerializeField] private Color _cannotAffordColor = Color.red;
+    [SerializeField] private Color _positiveColor = Color.green;
+    [SerializeField] private Color _negativeColor = Color.red;
 
     private RefinementSubsystem _refinementSubsystem;
     private Player _player;
+    private UIRequirementItem _cachedRequirementItem;
 
     public void Initialize(RefinementSubsystem refinementSubsystem, Player player)
     {
@@ -47,35 +46,14 @@ public class UIRefinementPanel : UIPanel
         _refinementSubsystem = refinementSubsystem;
         _player = player;
 
-        if (_refinementSubsystem != null)
-        {
-            _refinementSubsystem.OnWeaponSelected += HandleWeaponSelected;
-            _refinementSubsystem.OnWeaponDeselected += HandleWeaponDeselected;
-            _refinementSubsystem.OnRefinementAttempted += HandleRefinementAttempted;
-        }
+        _player.OnInventoryChanged += RefreshRequirementsAndButton;
+        _player.OnGoldChanged += HandleGoldChanged;
 
-        if (_player != null)
-        {
-            _player.OnInventoryChanged += HandleInventoryChanged;
-            _player.OnGoldChanged += HandleGoldChanged;
-        }
+        _weaponSlot.OnDropReceived += HandleDropReceived;
+        _weaponSlot.OnClicked += HandleWeaponSlotClicked;
 
-        if (_weaponSlot != null)
-        {
-            _weaponSlot.Initialize();
-            _weaponSlot.OnWeaponDropped += HandleWeaponDropped;
-            _weaponSlot.OnSlotCleared += HandleSlotCleared;
-        }
-
-        if (_refineButton != null)
-        {
-            _refineButton.onClick.AddListener(HandleRefineClicked);
-        }
-
-        if (_resultCloseButton != null)
-        {
-            _resultCloseButton.onClick.AddListener(HideResult);
-        }
+        _refineButton.onClick.AddListener(HandleRefineClicked);
+        _resultCloseButton.onClick.AddListener(HideResult);
 
         if (_inventoryView != null)
         {
@@ -83,28 +61,21 @@ public class UIRefinementPanel : UIPanel
         }
 
         HideResult();
-        RefreshDisplay();
+        ClearWeaponDisplay();
     }
 
     private void OnDestroy()
     {
-        if (_refinementSubsystem != null)
-        {
-            _refinementSubsystem.OnWeaponSelected -= HandleWeaponSelected;
-            _refinementSubsystem.OnWeaponDeselected -= HandleWeaponDeselected;
-            _refinementSubsystem.OnRefinementAttempted -= HandleRefinementAttempted;
-        }
-
         if (_player != null)
         {
-            _player.OnInventoryChanged -= HandleInventoryChanged;
+            _player.OnInventoryChanged -= RefreshRequirementsAndButton;
             _player.OnGoldChanged -= HandleGoldChanged;
         }
 
         if (_weaponSlot != null)
         {
-            _weaponSlot.OnWeaponDropped -= HandleWeaponDropped;
-            _weaponSlot.OnSlotCleared -= HandleSlotCleared;
+            _weaponSlot.OnDropReceived -= HandleDropReceived;
+            _weaponSlot.OnClicked -= HandleWeaponSlotClicked;
         }
 
         if (_refineButton != null)
@@ -121,8 +92,10 @@ public class UIRefinementPanel : UIPanel
     public override void Open()
     {
         base.Open();
+        _refinementSubsystem.DeselectWeapon();
+        ClearWeaponDisplay();
         HideResult();
-        RefreshDisplay();
+        RefreshRequirementsAndButton();
 
         if (_inventoryView != null)
         {
@@ -133,94 +106,94 @@ public class UIRefinementPanel : UIPanel
     public override void Close()
     {
         base.Close();
-
-        if (_refinementSubsystem != null)
-        {
-            _refinementSubsystem.DeselectWeapon();
-        }
+        _refinementSubsystem.DeselectWeapon();
     }
 
-    private void HandleWeaponDropped(WeaponInstance weapon)
+    private void HandleDropReceived(ItemStack stack)
     {
-        if (_refinementSubsystem != null)
-        {
-            _refinementSubsystem.SelectWeapon(weapon);
-        }
-    }
-
-    private void HandleSlotCleared()
-    {
-        if (_refinementSubsystem != null)
-        {
-            _refinementSubsystem.DeselectWeapon();
-        }
-    }
-
-    private void HandleWeaponSelected(WeaponInstance weapon)
-    {
-        if (_weaponSlot != null)
-        {
-            _weaponSlot.SetWeapon(weapon);
-        }
-        HideResult();
-        RefreshDisplay();
-    }
-
-    private void HandleWeaponDeselected()
-    {
-        if (_weaponSlot != null)
-        {
-            _weaponSlot.ClearSlot();
-        }
-        HideResult();
-        RefreshDisplay();
-    }
-
-    private void HandleInventoryChanged()
-    {
-        RefreshDisplay();
-    }
-
-    private void HandleGoldChanged(int gold)
-    {
-        RefreshDisplay();
-    }
-
-    private void HandleRefineClicked()
-    {
-        if (_refinementSubsystem != null && _refinementSubsystem.CanRefine())
-        {
-            _refinementSubsystem.AttemptRefinement();
-        }
-    }
-
-    private void HandleRefinementAttempted(RefinementResult result)
-    {
-        ShowResult(result);
-        RefreshDisplay();
-
-        if (_inventoryView != null)
-        {
-            _inventoryView.RefreshItems();
-        }
-    }
-
-    private void RefreshDisplay()
-    {
-        RefreshRequirements();
-        RefreshRefineButton();
-        RefreshChanceDisplay();
-    }
-
-    private void RefreshRequirements()
-    {
-        ClearRequirements();
-
-        if (_refinementSubsystem == null)
+        if (stack == null || !stack.IsWeapon)
         {
             return;
         }
 
+        WeaponInstance weapon = stack.weaponInstance;
+        if (weapon == null || weapon.IsMaxRefined)
+        {
+            return;
+        }
+
+        _refinementSubsystem.SelectWeapon(weapon);
+        ShowWeaponDisplay(weapon);
+        HideResult();
+        RefreshRequirementsAndButton();
+    }
+
+    private void HandleWeaponSlotClicked(UIItemSlot slot)
+    {
+        _refinementSubsystem.DeselectWeapon();
+        ClearWeaponDisplay();
+        HideResult();
+        RefreshRequirementsAndButton();
+    }
+
+    private void HandleGoldChanged(int gold)
+    {
+        RefreshRequirementsAndButton();
+    }
+
+    private void HandleRefineClicked()
+    {
+        RefinementResult result = _refinementSubsystem.AttemptRefinement();
+        ShowResult(result);
+
+        if (result.Success)
+        {
+            ShowWeaponDisplay(_refinementSubsystem.SelectedWeapon);
+            _weaponSlot.PlayShineAnimation();
+        }
+        else if (result.FailureReason == RefinementFailureReason.RefineFailed)
+        {
+            ClearWeaponDisplay();
+        }
+
+        RefreshRequirementsAndButton();
+    }
+
+    private void ShowWeaponDisplay(WeaponInstance weapon)
+    {
+        if (weapon == null)
+        {
+            ClearWeaponDisplay();
+            return;
+        }
+
+        _weaponSlot.SetContent(new ItemStack(weapon));
+
+        if (weapon.IsMaxRefined)
+        {
+            _previewSlot.SetEmpty();
+        }
+        else
+        {
+            WeaponInstance preview = WeaponFactory.CreatePreview(weapon, weapon.RefineLevel + 1);
+            _previewSlot.SetContent(new ItemStack(preview));
+        }
+    }
+
+    private void ClearWeaponDisplay()
+    {
+        _weaponSlot.SetEmpty();
+        _previewSlot.SetEmpty();
+    }
+
+    private void RefreshRequirementsAndButton()
+    {
+        RefreshRequirements();
+        RefreshRefineButton();
+    }
+
+    private void RefreshRequirements()
+    {
         RefineRequirement requirement = _refinementSubsystem.GetCurrentRequirement();
         if (requirement == null)
         {
@@ -229,51 +202,50 @@ public class UIRefinementPanel : UIPanel
                 _goldCostText.text = "---";
                 _goldCostText.color = Color.white;
             }
+            HideRequirementItem();
             return;
         }
 
         if (_goldCostText != null)
         {
             _goldCostText.text = requirement.GoldCost.ToString();
-            bool canAffordGold = _player != null && _player.CanAfford(requirement.GoldCost);
-            _goldCostText.color = canAffordGold ? _canAffordColor : _cannotAffordColor;
+            bool canAffordGold = _player.CanAfford(requirement.GoldCost);
+            _goldCostText.color = canAffordGold ? _positiveColor : _negativeColor;
         }
 
-        if (requirement.Items != null && _requirementsContainer != null && _requirementItemPrefab != null)
+        if (requirement.Material != null && _requirementsContainer != null && _requirementItemPrefab != null)
         {
-            for (int i = 0; i < requirement.Items.Count; i++)
-            {
-                RefineMaterialData material = requirement.Items[i].item as RefineMaterialData;
-                if (material == null)
-                {
-                    continue;
-                }
+            int amountNeeded = requirement.MaterialAmount;
+            int amountOwned = _player.GetItemQuantity(requirement.Material);
+            bool hasEnough = amountOwned >= amountNeeded;
 
-                int amountNeeded = i < requirement.MaterialAmounts.Length ? requirement.MaterialAmounts[i] : 0;
-                int amountOwned = _player != null ? _player.GetItemQuantity(material) : 0;
-                bool hasEnough = amountOwned >= amountNeeded;
-
-                GameObject itemObject = Instantiate(_requirementItemPrefab, _requirementsContainer);
-                UIRequirementItem requirementItem = itemObject.GetComponent<UIRequirementItem>();
-
-                if (requirementItem != null)
-                {
-                    requirementItem.Setup(material, amountNeeded, amountOwned, hasEnough);
-                }
-            }
+            UIRequirementItem requirementItem = GetOrCreateRequirementItem();
+            requirementItem.Setup(requirement.Material, amountNeeded, amountOwned, hasEnough);
+            requirementItem.gameObject.SetActive(true);
+        }
+        else
+        {
+            HideRequirementItem();
         }
     }
 
-    private void ClearRequirements()
+    private UIRequirementItem GetOrCreateRequirementItem()
     {
-        if (_requirementsContainer == null)
+        if (_cachedRequirementItem != null)
         {
-            return;
+            return _cachedRequirementItem;
         }
 
-        for (int i = _requirementsContainer.childCount - 1; i >= 0; i--)
+        GameObject itemObject = Instantiate(_requirementItemPrefab, _requirementsContainer);
+        _cachedRequirementItem = itemObject.GetComponent<UIRequirementItem>();
+        return _cachedRequirementItem;
+    }
+
+    private void HideRequirementItem()
+    {
+        if (_cachedRequirementItem != null)
         {
-            Destroy(_requirementsContainer.GetChild(i).gameObject);
+            _cachedRequirementItem.gameObject.SetActive(false);
         }
     }
 
@@ -284,12 +256,12 @@ public class UIRefinementPanel : UIPanel
             return;
         }
 
-        bool canRefine = _refinementSubsystem != null && _refinementSubsystem.CanRefine();
+        bool canRefine = _refinementSubsystem.CanRefine();
         _refineButton.interactable = canRefine;
 
         if (_refineButtonText != null)
         {
-            WeaponInstance weapon = _refinementSubsystem != null ? _refinementSubsystem.SelectedWeapon : null;
+            WeaponInstance weapon = _refinementSubsystem.SelectedWeapon;
 
             if (weapon == null)
             {
@@ -306,30 +278,6 @@ public class UIRefinementPanel : UIPanel
         }
     }
 
-    private void RefreshChanceDisplay()
-    {
-        if (_successChanceText == null)
-        {
-            return;
-        }
-
-        if (_refinementSubsystem == null)
-        {
-            _successChanceText.text = "---";
-            return;
-        }
-
-        WeaponInstance weapon = _refinementSubsystem.SelectedWeapon;
-        if (weapon == null || weapon.IsMaxRefined)
-        {
-            _successChanceText.text = "---";
-            return;
-        }
-
-        float chance = weapon.Data.GetRefineSuccessChance(weapon.RefineLevel);
-        _successChanceText.text = $"{(chance * 100f):F0}%";
-    }
-
     private void ShowResult(RefinementResult result)
     {
         if (_resultPanel == null)
@@ -344,17 +292,17 @@ public class UIRefinementPanel : UIPanel
             if (result.Success)
             {
                 _resultText.text = $"Success!\n+{result.OldLevel} -> +{result.NewLevel}";
-                _resultText.color = _canAffordColor;
+                _resultText.color = _positiveColor;
             }
             else if (result.FailureReason == RefinementFailureReason.RefineFailed)
             {
                 _resultText.text = "Failed!\nWeapon destroyed.";
-                _resultText.color = _cannotAffordColor;
+                _resultText.color = _negativeColor;
             }
             else
             {
                 _resultText.text = "Cannot refine.";
-                _resultText.color = _cannotAffordColor;
+                _resultText.color = _negativeColor;
             }
         }
 

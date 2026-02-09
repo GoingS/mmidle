@@ -17,7 +17,7 @@ public class CombatSubsystem
     public event Action<Encounter> OnEncounterStarted;
     public event Action<Encounter> OnEncounterEnded;
     public event Action<float> OnPlayerAttack;
-    public event Action<EnemyInstance, List<DropResult>, int> OnEnemyDefeated;
+    public event Action<EnemyInstance, List<DropResult>> OnEnemyDefeated;
 
     public void Initialize(Player player, DropSubsystem dropSubsystem)
     {
@@ -170,10 +170,9 @@ public class CombatSubsystem
             return;
         }
 
-        int xpReward = enemy.Data.xpReward;
         List<DropResult> drops = ProcessEnemyDrop(enemy);
 
-        OnEnemyDefeated?.Invoke(enemy, drops, xpReward);
+        OnEnemyDefeated?.Invoke(enemy, drops);
     }
 
     private List<DropResult> ProcessEnemyDrop(EnemyInstance enemy)

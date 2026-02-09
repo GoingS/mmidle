@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class RefinementSubsystem
@@ -9,10 +8,6 @@ public class RefinementSubsystem
     public WeaponInstance SelectedWeapon => _selectedWeapon;
     public bool HasSelectedWeapon => _selectedWeapon != null;
 
-    public event Action<WeaponInstance> OnWeaponSelected;
-    public event Action OnWeaponDeselected;
-    public event Action<RefinementResult> OnRefinementAttempted;
-
     public void Initialize(Player player)
     {
         _player = player;
@@ -20,25 +15,22 @@ public class RefinementSubsystem
 
     public void SelectWeapon(WeaponInstance weapon)
     {
-        if (weapon == null)
-        {
-            DeselectWeapon();
-            return;
-        }
-
         _selectedWeapon = weapon;
-        OnWeaponSelected?.Invoke(_selectedWeapon);
     }
 
     public void DeselectWeapon()
     {
         _selectedWeapon = null;
-        OnWeaponDeselected?.Invoke();
     }
 
     public bool CanRefine()
     {
         if (_selectedWeapon == null || _selectedWeapon.IsMaxRefined)
+        {
+            return false;
+        }
+
+        if (!_player.Inventory.ContainsWeapon(_selectedWeapon))
         {
             return false;
         }
@@ -72,33 +64,19 @@ public class RefinementSubsystem
 
     public bool HasRequiredMaterials(RefineRequirement requirement)
     {
-        if (requirement == null || requirement.Items == null)
+        if (requirement == null || requirement.Material == null)
         {
             return true;
         }
 
-        for (int i = 0; i < requirement.Items.Count; i++)
-        {
-            RefineMaterialData material = requirement.Items[i].item as RefineMaterialData;
-            if (material == null) continue;
-
-            int amountNeeded = i < requirement.MaterialAmounts.Length ? requirement.MaterialAmounts[i] : 0;
-            if (!_player.HasItem(material, amountNeeded))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return _player.HasItem(requirement.Material, requirement.MaterialAmount);
     }
 
     public RefinementResult AttemptRefinement()
     {
         if (!CanRefine())
         {
-            RefinementResult failResult = new RefinementResult(false, RefinementFailureReason.RequirementsNotMet);
-            OnRefinementAttempted?.Invoke(failResult);
-            return failResult;
+            return new RefinementResult(false, RefinementFailureReason.RequirementsNotMet);
         }
 
         RefineRequirement requirement = GetCurrentRequirement();
@@ -107,48 +85,28 @@ public class RefinementSubsystem
         _player.SpendGold(requirement.GoldCost);
 
         float successChance = _selectedWeapon.Data.GetRefineSuccessChance(_selectedWeapon.RefineLevel);
-        bool success = UnityEngine.Random.value <= successChance;
-
-        RefinementResult result;
+        bool success = Random.value <= successChance;
 
         if (success)
         {
             int oldLevel = _selectedWeapon.RefineLevel;
             _selectedWeapon.TryRefine();
-            result = new RefinementResult(true, oldLevel, _selectedWeapon.RefineLevel);
-        }
-        else
-        {
-            WeaponInstance destroyedWeapon = _selectedWeapon;
-            _player.RemoveWeapon(destroyedWeapon);
-            _selectedWeapon = null;
-            result = new RefinementResult(false, RefinementFailureReason.RefineFailed, destroyedWeapon);
+            return new RefinementResult(true, oldLevel, _selectedWeapon.RefineLevel);
         }
 
-        OnRefinementAttempted?.Invoke(result);
-        return result;
+        WeaponInstance destroyedWeapon = _selectedWeapon;
+        _player.RemoveWeapon(destroyedWeapon);
+        _selectedWeapon = null;
+        return new RefinementResult(false, RefinementFailureReason.RefineFailed, destroyedWeapon);
     }
 
     private void ConsumeMaterials(RefineRequirement requirement)
     {
-        if (requirement.Items == null)
+        if (requirement.Material == null || requirement.MaterialAmount <= 0)
         {
             return;
         }
 
-        for (int i = 0; i < requirement.Items.Count; i++)
-        {
-            RefineMaterialData material = requirement.Items[i].item as RefineMaterialData;
-            if (material == null)
-            {
-                continue;
-            }
-
-            int amount = i < requirement.MaterialAmounts.Length ? requirement.MaterialAmounts[i] : 0;
-            if (amount > 0)
-            {
-                _player.RemoveItem(material, amount);
-            }
-        }
+        _player.RemoveItem(requirement.Material, requirement.MaterialAmount);
     }
 }

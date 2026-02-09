@@ -13,7 +13,5 @@ MonoBehaviour:
   m_Name: PlayerStartingInfo
   m_EditorClassIdentifier: Assembly-CSharp::StartingInfoData
   EquippedWeapon: {fileID: 11400000, guid: c79474d3d2fba8346a7d50b1055b7771, type: 2}
-  StartingItems:
-  - item: {fileID: 11400000, guid: b1a2c3d4e5f6789012345678901234c1, type: 2}
-    quantity: 2
-  StartingGold: 5
+  StartingItems: []
+  StartingGold: 20

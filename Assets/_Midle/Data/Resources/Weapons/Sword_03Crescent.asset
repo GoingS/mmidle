@@ -20,7 +20,7 @@ MonoBehaviour:
   damagePerUpgrade: 10
   attackSpeed: 1.24
   gemSlotCount: 0
-  refineChanceTable: {fileID: 0}
+  refineChanceTable: {fileID: 11400000, guid: adefc882c38e20d46b0c26bda7fdc9d7, type: 2}
   refineRequirements:
   - Items:
       stacks: []
@@ -37,24 +37,24 @@ MonoBehaviour:
   - Items:
       stacks: []
     MaterialAmounts: 
-    GoldCost: 0
+    GoldCost: 50
   - Items:
       stacks: []
     MaterialAmounts: 
-    GoldCost: 0
+    GoldCost: 100
   - Items:
       stacks: []
     MaterialAmounts: 
-    GoldCost: 0
+    GoldCost: 200
   - Items:
       stacks: []
     MaterialAmounts: 
-    GoldCost: 0
+    GoldCost: 400
   - Items:
       stacks: []
     MaterialAmounts: 
-    GoldCost: 0
+    GoldCost: 800
   - Items:
       stacks: []
     MaterialAmounts: 
-    GoldCost: 0
+    GoldCost: 1200

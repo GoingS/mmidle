@@ -1,72 +1,39 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Linq;
 using UnityEngine;
 
 [Serializable]
 public class Player
 {
-    private int _level = 1;
-    private int _currentXp = 0;
     private int _gold = 0;
     private WeaponInstance _equippedWeapon;
-    private List<WeaponInstance> _ownedWeapons = new List<WeaponInstance>();
     private ItemBundle _inventory = new ItemBundle();
+    private RegionProgressionSubsystem _regionProgression;
 
     private const string SAVE_KEY = "PlayerSaveData";
 
-    public int Level => _level;
-    public int CurrentXp => _currentXp;
+    public int Level => _regionProgression != null ? _regionProgression.UnlockedRegionCount : 1;
     public int Gold => _gold;
     public WeaponInstance EquippedWeapon => _equippedWeapon;
-    public IReadOnlyList<WeaponInstance> OwnedWeapons => _ownedWeapons;
     public ItemBundle Inventory => _inventory;
 
-    public event Action<int> OnLevelUp;
-    public event Action<int> OnXpGained;
+    public IEnumerable<ItemStack> OwnedWeapons =>
+        _inventory.Where(stack => stack.IsWeapon);
+
     public event Action<WeaponInstance> OnWeaponChanged;
-    public event Action<WeaponInstance> OnWeaponAdded;
-    public event Action<WeaponInstance> OnWeaponRemoved;
     public event Action<int> OnGoldChanged;
     public event Action<ItemStack> OnItemAdded;
     public event Action<ItemStack> OnItemRemoved;
     public event Action OnInventoryChanged;
 
-    public void Initialize(StartingInfoData startingInfoData)
+    public void Initialize(StartingInfoData startingInfoData, RegionProgressionSubsystem regionProgression)
     {
-        //if (!Load())
-        {
-            _equippedWeapon = WeaponFactory.Create(startingInfoData.EquippedWeapon);
-            _inventory += startingInfoData.StartingItems;
-            _gold += startingInfoData.StartingGold;
-        }
-    }
+        _regionProgression = regionProgression;
 
-    public void GainXp(int amount)
-    {
-        if (amount <= 0)
-        {
-            return;
-        }
-
-        _currentXp += amount;
-        OnXpGained?.Invoke(amount);
-
-        int xpForNextLevel = GetXpForNextLevel();
-        while (_currentXp >= xpForNextLevel)
-        {
-            _currentXp -= xpForNextLevel;
-            _level++;
-            OnLevelUp?.Invoke(_level);
-            xpForNextLevel = GetXpForNextLevel();
-        }
-
-        Save();
-    }
-
-    public int GetXpForNextLevel()
-    {
-        return 100 + (_level * 50);
+        _equippedWeapon = WeaponFactory.Create(startingInfoData.EquippedWeapon);
+        _inventory += startingInfoData.StartingItems;
+        _gold += startingInfoData.StartingGold;
     }
 
     public bool CanEquipWeapon(WeaponInstance weapon)
@@ -76,12 +43,12 @@ public class Player
             return false;
         }
 
-        if (!_ownedWeapons.Contains(weapon))
+        if (!_inventory.ContainsWeapon(weapon))
         {
             return false;
         }
 
-        return _level >= weapon.Data.requiredPlayerLevel;
+        return Level >= weapon.Data.requiredPlayerLevel;
     }
 
     public bool TryEquipWeapon(WeaponInstance weapon)
@@ -97,14 +64,27 @@ public class Player
 
     public void EquipWeapon(WeaponInstance weapon)
     {
-        if (weapon != null && !_ownedWeapons.Contains(weapon))
+        if (weapon != null && !_inventory.ContainsWeapon(weapon))
         {
             Debug.LogWarning("[Player] Cannot equip weapon that is not owned.");
             return;
         }
 
+        WeaponInstance previousWeapon = _equippedWeapon;
+
+        if (weapon != null)
+        {
+            _inventory.RemoveByWeapon(weapon);
+        }
+
+        if (previousWeapon != null)
+        {
+            _inventory.Add(new ItemStack(previousWeapon));
+        }
+
         _equippedWeapon = weapon;
         OnWeaponChanged?.Invoke(weapon);
+        OnInventoryChanged?.Invoke();
         Save();
     }
 
@@ -115,8 +95,10 @@ public class Player
             return;
         }
 
-        _ownedWeapons.Add(weapon);
-        OnWeaponAdded?.Invoke(weapon);
+        ItemStack stack = new ItemStack(weapon);
+        _inventory.Add(stack);
+        OnItemAdded?.Invoke(stack);
+        OnInventoryChanged?.Invoke();
         Save();
     }
 
@@ -127,17 +109,27 @@ public class Player
             return;
         }
 
+        ItemStack removedStack;
+
         if (_equippedWeapon == weapon)
         {
+            removedStack = new ItemStack(weapon);
             _equippedWeapon = null;
             OnWeaponChanged?.Invoke(null);
         }
-
-        if (_ownedWeapons.Remove(weapon))
+        else
         {
-            OnWeaponRemoved?.Invoke(weapon);
-            Save();
+            removedStack = _inventory.FindByWeapon(weapon);
+            if (removedStack == null)
+            {
+                return;
+            }
+            _inventory.RemoveByWeapon(weapon);
         }
+
+        OnItemRemoved?.Invoke(removedStack);
+        OnInventoryChanged?.Invoke();
+        Save();
     }
 
     public void AddGold(int amount)
@@ -267,20 +259,32 @@ public class Player
 
     public PlayerSaveData ToSaveData()
     {
+        List<ItemStack> weaponStacks = _inventory.Where(s => s.IsWeapon).ToList();
+        int totalWeapons = weaponStacks.Count + (_equippedWeapon != null ? 1 : 0);
+        int equippedIndex = -1;
+
         PlayerSaveData saveData = new PlayerSaveData
         {
-            Level = _level,
-            CurrentXp = _currentXp,
             Gold = _gold,
-            EquippedWeaponIndex = _equippedWeapon != null ? _ownedWeapons.IndexOf(_equippedWeapon) : -1,
-            OwnedWeapons = new WeaponInstanceSaveData[_ownedWeapons.Count]
+            OwnedWeapons = new WeaponInstanceSaveData[totalWeapons]
         };
 
-        for (int i = 0; i < _ownedWeapons.Count; i++)
+        int index = 0;
+
+        if (_equippedWeapon != null)
         {
-            saveData.OwnedWeapons[i] = WeaponInstanceToSaveData(_ownedWeapons[i]);
+            saveData.OwnedWeapons[0] = WeaponInstanceToSaveData(_equippedWeapon);
+            equippedIndex = 0;
+            index = 1;
         }
 
+        for (int i = 0; i < weaponStacks.Count; i++)
+        {
+            saveData.OwnedWeapons[index] = WeaponInstanceToSaveData(weaponStacks[i].weaponInstance);
+            index++;
+        }
+
+        saveData.EquippedWeaponIndex = equippedIndex;
         return saveData;
     }
 
@@ -291,12 +295,17 @@ public class Player
             return;
         }
 
-        _level = Mathf.Max(1, saveData.Level);
-        _currentXp = Mathf.Max(0, saveData.CurrentXp);
         _gold = Mathf.Max(0, saveData.Gold);
 
-        _ownedWeapons.Clear();
+        // Remove existing weapons from inventory
+        List<ItemStack> existingWeapons = _inventory.Where(s => s.IsWeapon).ToList();
+        foreach (ItemStack weaponStack in existingWeapons)
+        {
+            _inventory.RemoveByWeapon(weaponStack.weaponInstance);
+        }
         _equippedWeapon = null;
+
+        List<WeaponInstance> loadedWeapons = new List<WeaponInstance>();
 
         if (saveData.OwnedWeapons != null)
         {
@@ -305,14 +314,16 @@ public class Player
                 WeaponInstance weapon = WeaponInstanceFromSaveData(saveData.OwnedWeapons[i], weaponResolver, modifierResolver, gemResolver);
                 if (weapon != null)
                 {
-                    _ownedWeapons.Add(weapon);
+                    _inventory.Add(new ItemStack(weapon));
+                    loadedWeapons.Add(weapon);
                 }
             }
         }
 
-        if (saveData.EquippedWeaponIndex >= 0 && saveData.EquippedWeaponIndex < _ownedWeapons.Count)
+        if (saveData.EquippedWeaponIndex >= 0 && saveData.EquippedWeaponIndex < loadedWeapons.Count)
         {
-            _equippedWeapon = _ownedWeapons[saveData.EquippedWeaponIndex];
+            _equippedWeapon = loadedWeapons[saveData.EquippedWeaponIndex];
+            _inventory.RemoveByWeapon(_equippedWeapon);
         }
     }
 
@@ -430,8 +441,6 @@ public class Player
             return false;
         }
 
-        _level = Mathf.Max(1, saveData.Level);
-        _currentXp = Mathf.Max(0, saveData.CurrentXp);
         _gold = Mathf.Max(0, saveData.Gold);
         return true;
         // Note: Weapons are loaded separately via LoadFromSaveData when resources are available

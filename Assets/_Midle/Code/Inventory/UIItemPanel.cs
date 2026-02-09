@@ -14,7 +14,7 @@ public class UIItemPanel : UIPanel
     [SerializeField] private Button _nextPageButton;
 
     private UIItemSlot[] _slots;
-    private List<object> _items = new List<object>();
+    private List<ItemStack> _items = new List<ItemStack>();
     private int _currentPage;
 
     public event Action<UIItemSlot> OnSlotClicked;
@@ -69,33 +69,9 @@ public class UIItemPanel : UIPanel
         OnSlotClicked?.Invoke(slot);
     }
 
-    public void SetItems(List<object> items)
+    public void SetItems(List<ItemStack> items)
     {
-        _items = items ?? new List<object>();
-        _currentPage = Mathf.Clamp(_currentPage, 0, Mathf.Max(0, TotalPages - 1));
-        RefreshDisplay();
-    }
-
-    public void SetItems(IReadOnlyList<WeaponInstance> weapons, ItemBundle inventory)
-    {
-        _items.Clear();
-
-        if (weapons != null)
-        {
-            foreach (WeaponInstance weapon in weapons)
-            {
-                _items.Add(weapon);
-            }
-        }
-
-        if (inventory != null)
-        {
-            foreach (ItemStack stack in inventory)
-            {
-                _items.Add(stack);
-            }
-        }
-
+        _items = items ?? new List<ItemStack>();
         _currentPage = Mathf.Clamp(_currentPage, 0, Mathf.Max(0, TotalPages - 1));
         RefreshDisplay();
     }
@@ -116,12 +92,6 @@ public class UIItemPanel : UIPanel
             _currentPage--;
             RefreshDisplay();
         }
-    }
-
-    public void GoToPage(int page)
-    {
-        _currentPage = Mathf.Clamp(page, 0, TotalPages - 1);
-        RefreshDisplay();
     }
 
     public override void Open()
@@ -145,20 +115,7 @@ public class UIItemPanel : UIPanel
 
             if (itemIndex < _items.Count)
             {
-                object item = _items[itemIndex];
-
-                if (item is WeaponInstance weapon)
-                {
-                    _slots[i].SetWeapon(weapon);
-                }
-                else if (item is ItemStack stack)
-                {
-                    _slots[i].SetItem(stack);
-                }
-                else
-                {
-                    _slots[i].SetEmpty();
-                }
+                _slots[i].SetContent(_items[itemIndex]);
             }
             else
             {

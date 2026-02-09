@@ -29,7 +29,7 @@ public class ItemBundle : IEnumerable<ItemStack>
 
     public ItemBundle(ItemBundle other)
     {
-        foreach (var stack in other.stacks)
+        foreach (ItemStack stack in other.stacks)
         {
             stacks.Add(stack.Clone());
         }
@@ -44,21 +44,29 @@ public class ItemBundle : IEnumerable<ItemStack>
             return;
         }
 
-        var existing = Find(item);
-        if (existing != null)
+        if (item.IsStackable)
         {
-            existing.quantity += quantity;
+            ItemStack existing = Find(item);
+            if (existing != null)
+            {
+                existing.quantity += quantity;
+                return;
+            }
         }
-        else
-        {
-            stacks.Add(new ItemStack(item, quantity));
-        }
+
+        stacks.Add(new ItemStack(item, quantity));
     }
 
     public void Add(ItemStack stack)
     {
         if (stack?.item == null || stack.quantity <= 0)
         {
+            return;
+        }
+
+        if (stack.IsWeapon)
+        {
+            stacks.Add(stack.Clone());
             return;
         }
 
@@ -81,7 +89,7 @@ public class ItemBundle : IEnumerable<ItemStack>
             return;
         }
 
-        foreach (var stack in other.stacks)
+        foreach (ItemStack stack in other.stacks)
         {
             Add(stack);
         }
@@ -91,7 +99,7 @@ public class ItemBundle : IEnumerable<ItemStack>
 
     public bool Remove(ItemData item, int quantity = 1)
     {
-        var existing = Find(item);
+        ItemStack existing = Find(item);
         if (existing == null || existing.quantity < quantity)
         {
             return false;
@@ -123,12 +131,25 @@ public class ItemBundle : IEnumerable<ItemStack>
             return false;
         }
 
-        foreach (var stack in other.stacks)
+        foreach (ItemStack stack in other.stacks)
         {
             Remove(stack);
         }
 
         return true;
+    }
+
+    public bool RemoveByWeapon(WeaponInstance weapon)
+    {
+        for (int i = 0; i < stacks.Count; i++)
+        {
+            if (stacks[i].weaponInstance == weapon)
+            {
+                stacks.RemoveAt(i);
+                return true;
+            }
+        }
+        return false;
     }
 
     // === QUERY ===
@@ -138,9 +159,19 @@ public class ItemBundle : IEnumerable<ItemStack>
         return stacks.Find(s => s.item == item);
     }
 
+    public ItemStack FindByWeapon(WeaponInstance weapon)
+    {
+        return stacks.Find(s => s.weaponInstance == weapon);
+    }
+
+    public bool ContainsWeapon(WeaponInstance weapon)
+    {
+        return FindByWeapon(weapon) != null;
+    }
+
     public int GetQuantity(ItemData item)
     {
-        var stack = Find(item);
+        ItemStack stack = Find(item);
         if (stack != null)
         {
             return stack.quantity;
@@ -178,51 +209,58 @@ public class ItemBundle : IEnumerable<ItemStack>
 
     public static ItemBundle operator +(ItemBundle a, ItemBundle b)
     {
-        var result = new ItemBundle(a);
+        ItemBundle result = new ItemBundle(a);
         result.Add(b);
         return result;
     }
 
     public static ItemBundle operator +(ItemBundle bundle, ItemStack stack)
     {
-        var result = new ItemBundle(bundle);
+        ItemBundle result = new ItemBundle(bundle);
         result.Add(stack);
         return result;
     }
     public static ItemBundle operator +(ItemBundle bundle, ItemStack[] stack)
     {
-        var result = new ItemBundle(bundle);
+        ItemBundle result = new ItemBundle(bundle);
         result.Add(stack);
         return result;
     }
 
     public static ItemBundle operator +(ItemBundle bundle, ItemData item)
     {
-        var result = new ItemBundle(bundle);
+        ItemBundle result = new ItemBundle(bundle);
         result.Add(item);
         return result;
     }
 
     public static ItemBundle operator -(ItemBundle a, ItemBundle b)
     {
-        var result = new ItemBundle(a);
+        ItemBundle result = new ItemBundle(a);
         result.Remove(b);
         return result;
     }
 
     public static ItemBundle operator -(ItemBundle bundle, ItemStack stack)
     {
-        var result = new ItemBundle(bundle);
+        ItemBundle result = new ItemBundle(bundle);
         result.Remove(stack);
         return result;
     }
 
     public static ItemBundle operator *(ItemBundle bundle, int multiplier)
     {
-        var result = new ItemBundle();
-        foreach (var stack in bundle.stacks)
+        ItemBundle result = new ItemBundle();
+        foreach (ItemStack stack in bundle.stacks)
         {
-            result.stacks.Add(new ItemStack(stack.item, stack.quantity * multiplier));
+            if (stack.IsWeapon)
+            {
+                result.stacks.Add(stack.Clone());
+            }
+            else
+            {
+                result.stacks.Add(new ItemStack(stack.item, stack.quantity * multiplier));
+            }
         }
 
         return result;
@@ -244,7 +282,7 @@ public class ItemBundle : IEnumerable<ItemStack>
         }
 
         int minTimes = int.MaxValue;
-        foreach (var required in divisor.stacks)
+        foreach (ItemStack required in divisor.stacks)
         {
             int have = dividend.GetQuantity(required.item);
             int times = have / required.quantity;
@@ -278,8 +316,8 @@ public class ItemBundle : IEnumerable<ItemStack>
             return "(empty)";
         }
 
-        var sb = new StringBuilder();
-        foreach (var stack in stacks)
+        StringBuilder sb = new StringBuilder();
+        foreach (ItemStack stack in stacks)
         {
             sb.AppendLine(stack.ToString());
         }

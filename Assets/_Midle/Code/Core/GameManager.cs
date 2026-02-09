@@ -19,7 +19,6 @@ public class GameManager : MonoBehaviour
         _player = player;
 
         _regionProgression.OnRegionChanged += HandleRegionChanged;
-        _regionProgression.OnRegionComplete += HandleRegionComplete;
 
         _combatSubsystem.OnEnemyDefeated += HandleEnemyDefeated;
     }
@@ -29,7 +28,6 @@ public class GameManager : MonoBehaviour
         if (_regionProgression != null)
         {
             _regionProgression.OnRegionChanged -= HandleRegionChanged;
-            _regionProgression.OnRegionComplete -= HandleRegionComplete;
         }
 
         if (_combatSubsystem != null)
@@ -49,9 +47,9 @@ public class GameManager : MonoBehaviour
         SpawnNextEnemy();
     }
 
-    private void HandleEnemyDefeated(EnemyInstance enemy, List<DropResult> drops, int xpAwarded)
+    private void HandleEnemyDefeated(EnemyInstance enemy, List<DropResult> drops)
     {
-        _player?.GainXp(xpAwarded);
+        _player?.AddGold(enemy.Data.goldReward);
 
         foreach (DropResult drop in drops)
         {
@@ -82,12 +80,7 @@ public class GameManager : MonoBehaviour
         }
 
         _regionProgression?.OnEnemyKilled();
-        SpawnNextEnemy();
-    }
-
-    private void HandleRegionComplete()
-    {
-        Debug.Log("[GameManager] Region complete - next region unlocked");
+        Invoke(nameof(SpawnNextEnemy), 0.1f);
     }
 
     private void SpawnNextEnemy()

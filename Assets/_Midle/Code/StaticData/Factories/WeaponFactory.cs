@@ -8,6 +8,25 @@ public static class WeaponFactory
         return new WeaponInstance(data);
     }
 
+    public static WeaponInstance CreatePreview(WeaponInstance source, int targetLevel)
+    {
+        if (source == null || source.Data == null) return null;
+
+        WeaponInstance preview = new WeaponInstance(source.Data);
+
+        for (int i = 0; i < targetLevel && !preview.IsMaxRefined; i++)
+        {
+            preview.TryRefine();
+        }
+
+        foreach (ModifierInstance mod in source.Modifiers)
+        {
+            preview.AddModifier(mod);
+        }
+
+        return preview;
+    }
+
     public static WeaponInstance CreateWithRandomModifiers(WeaponData data, ModifierData[] possibleModifiers, int modifierCount)
     {
         if (data == null) return null;

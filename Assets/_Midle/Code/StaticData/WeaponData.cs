@@ -33,10 +33,6 @@ public class WeaponData : ItemData
 
     public float GetRefineSuccessChance(int currentLevel)
     {
-        if (refineChanceTable == null)
-        {
-            return 0f;
-        }
         return refineChanceTable.GetSuccessChance(currentLevel);
     }
 }

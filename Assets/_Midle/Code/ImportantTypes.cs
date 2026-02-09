@@ -53,9 +53,8 @@ public enum ModifierType
 [Serializable]
 public class RefineRequirement
 {
-    [Tooltip("Materials required for this refine level")]
-    public ItemBundle Items;
-    public int[] MaterialAmounts;
+    public RefineMaterialData Material;
+    public int MaterialAmount;
     public int GoldCost;
 }
 
@@ -72,8 +71,6 @@ public enum DropType
 [Serializable]
 public class PlayerSaveData
 {
-    public int Level;
-    public int CurrentXp;
     public int Gold;
     public int EquippedWeaponIndex;
     public WeaponInstanceSaveData[] OwnedWeapons;

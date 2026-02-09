@@ -10,12 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d0e6847a1e82b5c429ab11ffc30b4ccc, type: 3}
-  m_Name: Boss_KingSlime
+  m_Name: Enemy04
   m_EditorClassIdentifier: Assembly-CSharp::Midle.EnemyData
   enemyName: King Slime
   icon: {fileID: 0}
   enemyType: 7
-  maxHp: 1000
-  xpReward: 100
-  dropTable: {fileID: 0}
-  isEgg: 0
+  overlayColor: {r: 1, g: 1, b: 1, a: 1}
+  animationFrames: []
+  frameIntervalMs: 100
+  maxHp: 400
+  goldReward: 5
+  DropTable:
+    Entries: []

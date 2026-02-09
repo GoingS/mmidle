@@ -9,9 +9,6 @@ public class EnemyInstance
     public bool IsDead => CurrentHp <= 0;
     public int MaxHp => Data.maxHp;
 
-    // public delegate void OnHPChangeDelegate(int currentHp, int maxHP, int delta);
-    // public OnHPChangeDelegate OnHPChange;
-
     public EnemyInstance(EnemyData data)
     {
         Data = data;
@@ -25,7 +22,6 @@ public class EnemyInstance
         {
             CurrentHp = 0;
         }
-        //OnHPChange?.Invoke(CurrentHp, MaxHp, -damage);
     }
 
     public void Heal(int amount)
@@ -35,12 +31,10 @@ public class EnemyInstance
         {
             CurrentHp = MaxHp;
         }
-        //OnHPChange?.Invoke(CurrentHp, MaxHp, amount);
     }
 
     public void ResetHp()
     {
         CurrentHp = MaxHp;
-        //OnHPChange?.Invoke(CurrentHp, MaxHp, MaxHp);
     }
 }

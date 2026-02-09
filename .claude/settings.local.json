@@ -14,7 +14,12 @@
       "Bash(cmd:*)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:pixellab.ai)",
-      "WebFetch(domain:api.pixellab.ai)"
+      "WebFetch(domain:api.pixellab.ai)",
+      "Bash(curl:*)",
+      "Bash(powershell -Command \"$input | ConvertFrom-Json | Select-Object -ExpandProperty image | Select-Object -ExpandProperty base64 | Set-Content -Path ''E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\UIPanel_Frame.txt''; [System.Convert]::FromBase64String\\(\\(Get-Content ''E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\UIPanel_Frame.txt''\\)\\) | Set-Content -Path ''E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\UIPanel_Frame.png'' -Encoding Byte\")",
+      "Bash(powershell -Command:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\decode.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\decode_all.ps1\")"
     ]
   }
 }

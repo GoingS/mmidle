@@ -28,13 +28,10 @@ public class Bootstrapper : MonoBehaviour
         regionProgression.Initialize(allRegions, startingRegion);
         container.RegisterInstance(regionProgression);
 
-        // 3. Register UIManager factory (bridge existing singleton)
-        container.RegisterFactory(() => UIManager.Instance);
-
-        // 4. Create & register Player
+        // 3. Create & register Player
         Player player = new Player();
         StartingInfoData startingInfo = ScriptableObjectUtils.Get<StartingInfoData>();
-        player.Initialize(startingInfo);
+        player.Initialize(startingInfo, regionProgression);
         container.RegisterInstance(player);
 
         // 5. Create & register DropSubsystem
@@ -64,13 +61,16 @@ public class Bootstrapper : MonoBehaviour
         _sceneReferences.UIRegionViewer.Initialize();
         container.RegisterInstance(_sceneReferences.UIRegionViewer);
 
-        //_sceneReferences.UIRefinementPanel.Initialize(refinementSubsystem, player);
-        //container.RegisterInstance(_sceneReferences.UIRefinementPanel);
+        _sceneReferences.UIRefinementPanel.Initialize(refinementSubsystem, player);
+        container.RegisterInstance(_sceneReferences.UIRefinementPanel);
+
+        _sceneReferences.UIManager.Initialize(_sceneReferences.UIRefinementPanel, _sceneReferences.UIInventoryView);
+        container.RegisterInstance(_sceneReferences.UIManager);
 
         _sceneReferences.UIInventoryView.Initialize(player);
         container.RegisterInstance(_sceneReferences.UIInventoryView);
 
-        _sceneReferences.UIPlayerStats.Initialize(player);
+        _sceneReferences.UIPlayerStats.Initialize(player, regionProgression);
         container.RegisterInstance(_sceneReferences.UIPlayerStats);
 
         // 10. Initialize subsystems

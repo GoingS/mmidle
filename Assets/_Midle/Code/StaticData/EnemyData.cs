@@ -15,7 +15,7 @@ public class EnemyData : ScriptableObject
 
     [Header("Stats")]
     public int maxHp = 100;
-    public int xpReward = 10;
+    public int goldReward = 5;
 
     [Header("Drops")]
     public DropTable DropTable;

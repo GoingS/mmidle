@@ -13,6 +13,7 @@ public class RegionProgressionSubsystem
     private int _enemiesKilledInRegion;
     private HashSet<int> _unlockedRegionIndices = new HashSet<int>();
     private RegionData[] _allRegions;
+    private Dictionary<RegionData, int> _regionIndexMap;
 
     private const string SAVE_KEY = "RegionProgressionSaveData";
     public const int ENEMIES_TO_COMPLETE_REGION = 5;
@@ -21,16 +22,22 @@ public class RegionProgressionSubsystem
     public int CurrentRegionIndex => _currentRegionIndex;
     public int EnemiesKilledInRegion => _enemiesKilledInRegion;
     public bool IsRegionComplete => _enemiesKilledInRegion >= ENEMIES_TO_COMPLETE_REGION;
+    public int UnlockedRegionCount => _unlockedRegionIndices.Count;
 
     public void Initialize(RegionData[] allRegions, RegionData startingRegion)
     {
         _allRegions = allRegions;
+        _regionIndexMap = new Dictionary<RegionData, int>();
+        for (int i = 0; i < _allRegions.Length; i++)
+        {
+            _regionIndexMap[_allRegions[i]] = i;
+        }
 
         //Load();
 
         if (_unlockedRegionIndices.Count == 0 && startingRegion != null)
         {
-            int startingIndex = Array.IndexOf(_allRegions, startingRegion);
+            int startingIndex = GetRegionIndex(startingRegion);
             if (startingIndex >= 0)
             {
                 _unlockedRegionIndices.Add(startingIndex);
@@ -39,8 +46,17 @@ public class RegionProgressionSubsystem
 
         if (_currentRegionIndex < 0 && startingRegion != null)
         {
-            _currentRegionIndex = Array.IndexOf(_allRegions, startingRegion);
+            _currentRegionIndex = GetRegionIndex(startingRegion);
         }
+    }
+
+    private int GetRegionIndex(RegionData regionData)
+    {
+        if (regionData != null && _regionIndexMap.TryGetValue(regionData, out int index))
+        {
+            return index;
+        }
+        return -1;
     }
 
     public void LoadRegion(RegionData regionData)
@@ -51,7 +67,7 @@ public class RegionProgressionSubsystem
             return;
         }
 
-        int regionIndex = Array.IndexOf(_allRegions, regionData);
+        int regionIndex = GetRegionIndex(regionData);
         if (regionIndex < 0)
         {
             Debug.LogWarning($"[RegionProgressionSubsystem] Region '{regionData.regionName}' not found in allRegions.");
@@ -130,7 +146,7 @@ public class RegionProgressionSubsystem
             return false;
         }
 
-        int index = Array.IndexOf(_allRegions, regionData);
+        int index = GetRegionIndex(regionData);
         return IsRegionUnlocked(index);
     }
 

@@ -24,10 +24,11 @@ public class RegionData : ScriptableObject
         }
 
         float totalWeight = 0f;
+        float[] weights = new float[enemies.Length];
         for (int i = 0; i < enemies.Length; i++)
         {
-            float weight = (i < spawnWeights.Length) ? spawnWeights[i] : 1f;
-            totalWeight += weight;
+            weights[i] = (spawnWeights != null && i < spawnWeights.Length) ? spawnWeights[i] : 1f;
+            totalWeight += weights[i];
         }
 
         float roll = Random.Range(0f, totalWeight);
@@ -35,8 +36,7 @@ public class RegionData : ScriptableObject
 
         for (int i = 0; i < enemies.Length; i++)
         {
-            float weight = (i < spawnWeights.Length) ? spawnWeights[i] : 1f;
-            cumulative += weight;
+            cumulative += weights[i];
             if (roll <= cumulative)
             {
                 return enemies[i];

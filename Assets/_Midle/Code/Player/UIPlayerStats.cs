@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
 
 public class UIPlayerStats : MonoBehaviour
@@ -8,18 +7,23 @@ public class UIPlayerStats : MonoBehaviour
     [SerializeField] private UIItemSlot _weaponSlot;
     [SerializeField] private TMP_Text _goldText;
     [SerializeField] private TMP_Text _levelText;
-    [SerializeField] private Image _expBarFill;
 
     private Player _player;
+    private RegionProgressionSubsystem _regionProgression;
 
-    public void Initialize(Player player)
+    public void Initialize(Player player, RegionProgressionSubsystem regionProgression)
     {
         _player = player;
+        _regionProgression = regionProgression;
 
         _player.OnGoldChanged += HandleGoldChanged;
-        _player.OnLevelUp += HandleLevelUp;
-        _player.OnXpGained += HandleXpGained;
         _player.OnWeaponChanged += HandleWeaponChanged;
+        _regionProgression.OnRegionUnlocked += HandleRegionUnlocked;
+
+        if (_weaponSlot != null)
+        {
+            _weaponSlot.OnDropReceived += HandleDropReceived;
+        }
 
         RefreshAll();
     }
@@ -29,9 +33,17 @@ public class UIPlayerStats : MonoBehaviour
         if (_player != null)
         {
             _player.OnGoldChanged -= HandleGoldChanged;
-            _player.OnLevelUp -= HandleLevelUp;
-            _player.OnXpGained -= HandleXpGained;
             _player.OnWeaponChanged -= HandleWeaponChanged;
+        }
+
+        if (_regionProgression != null)
+        {
+            _regionProgression.OnRegionUnlocked -= HandleRegionUnlocked;
+        }
+
+        if (_weaponSlot != null)
+        {
+            _weaponSlot.OnDropReceived -= HandleDropReceived;
         }
     }
 
@@ -39,36 +51,33 @@ public class UIPlayerStats : MonoBehaviour
     {
         RefreshGold();
         RefreshLevel();
-        RefreshExpBar();
         RefreshWeapon();
     }
 
     private void RefreshGold()
     {
-        _goldText.text = _player.Gold.ToString("N0");
+        _goldText.text = $"Gold: {_player.Gold}";
     }
 
     private void RefreshLevel()
     {
-        _levelText.text = $"Lv. {_player.Level}";
-    }
-
-    private void RefreshExpBar()
-    {
-        if (_expBarFill == null)
-        {
-            return;
-        }
-
-        int currentXp = _player.CurrentXp;
-        int xpForNextLevel = _player.GetXpForNextLevel();
-        float fillAmount = (float)currentXp / xpForNextLevel;
-        _expBarFill.fillAmount = fillAmount;
+        _levelText.text = $"Lv: {_player.Level}";
     }
 
     private void RefreshWeapon()
     {
-        _weaponSlot.SetWeapon(_player.EquippedWeapon);
+        if (_weaponSlot != null)
+        {
+            WeaponInstance weapon = _player.EquippedWeapon;
+            if (weapon != null)
+            {
+                _weaponSlot.SetContent(new ItemStack(weapon));
+            }
+            else
+            {
+                _weaponSlot.SetEmpty();
+            }
+        }
     }
 
     private void HandleGoldChanged(int newGold)
@@ -76,20 +85,27 @@ public class UIPlayerStats : MonoBehaviour
         RefreshGold();
     }
 
-    private void HandleLevelUp(int newLevel)
+    private void HandleRegionUnlocked(RegionUnlockedEventArgs args)
     {
         RefreshLevel();
-        RefreshExpBar();
-    }
-
-    private void HandleXpGained(int amount)
-    {
-        RefreshExpBar();
     }
 
     private void HandleWeaponChanged(WeaponInstance weapon)
     {
         RefreshWeapon();
-        _weaponSlot.PlayShineAnimation();
+        if (_weaponSlot != null)
+        {
+            _weaponSlot.PlayShineAnimation();
+        }
+    }
+
+    private void HandleDropReceived(ItemStack stack)
+    {
+        if (stack == null || !stack.IsWeapon)
+        {
+            return;
+        }
+
+        _player.TryEquipWeapon(stack.weaponInstance);
     }
 }

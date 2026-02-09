@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class UIInventoryView : MonoBehaviour
+public class UIInventoryView : UIPanel
 {
     public enum FilterType
     {
@@ -26,6 +26,7 @@ public class UIInventoryView : MonoBehaviour
 
     private Player _player;
     private FilterType _currentFilter = FilterType.All;
+    private Button[] _filterButtons;
 
     public FilterType CurrentFilter => _currentFilter;
 
@@ -34,9 +35,6 @@ public class UIInventoryView : MonoBehaviour
         _player = player;
 
         _player.OnInventoryChanged += HandleInventoryChanged;
-        _player.OnWeaponAdded += HandleWeaponAdded;
-        _player.OnWeaponRemoved += HandleWeaponRemoved;
-        _player.OnWeaponChanged += HandleWeaponChanged;
 
         _itemPanel.Initialize();
         _itemPanel.OnSlotClicked += HandleSlotClicked;
@@ -47,21 +45,17 @@ public class UIInventoryView : MonoBehaviour
 
     private void InitializeFilterButtons()
     {
-        if (_filterAllButton != null)
+        _filterButtons = new Button[] { _filterAllButton, _filterWeaponsButton, _filterGemsButton, _filterRefinesButton };
+        FilterType[] filterTypes = new FilterType[] { FilterType.All, FilterType.Weapons, FilterType.Gems, FilterType.Refines };
+
+        for (int i = 0; i < _filterButtons.Length; i++)
         {
-            _filterAllButton.onClick.AddListener(() => SetFilter(FilterType.All));
-        }
-        if (_filterWeaponsButton != null)
-        {
-            _filterWeaponsButton.onClick.AddListener(() => SetFilter(FilterType.Weapons));
-        }
-        if (_filterGemsButton != null)
-        {
-            _filterGemsButton.onClick.AddListener(() => SetFilter(FilterType.Gems));
-        }
-        if (_filterRefinesButton != null)
-        {
-            _filterRefinesButton.onClick.AddListener(() => SetFilter(FilterType.Refines));
+            if (_filterButtons[i] == null)
+            {
+                continue;
+            }
+            FilterType filterType = filterTypes[i];
+            _filterButtons[i].onClick.AddListener(() => SetFilter(filterType));
         }
 
         UpdateFilterButtonVisuals();
@@ -81,23 +75,20 @@ public class UIInventoryView : MonoBehaviour
 
     private void UpdateFilterButtonVisuals()
     {
-        SetButtonColor(_filterAllButton, _currentFilter == FilterType.All);
-        SetButtonColor(_filterWeaponsButton, _currentFilter == FilterType.Weapons);
-        SetButtonColor(_filterGemsButton, _currentFilter == FilterType.Gems);
-        SetButtonColor(_filterRefinesButton, _currentFilter == FilterType.Refines);
-    }
+        FilterType[] filterTypes = new FilterType[] { FilterType.All, FilterType.Weapons, FilterType.Gems, FilterType.Refines };
 
-    private void SetButtonColor(Button button, bool isActive)
-    {
-        if (button == null)
+        for (int i = 0; i < _filterButtons.Length; i++)
         {
-            return;
+            if (_filterButtons[i] == null)
+            {
+                continue;
+            }
+            bool isActive = _currentFilter == filterTypes[i];
+            ColorBlock colors = _filterButtons[i].colors;
+            colors.normalColor = isActive ? _activeFilterColor : _inactiveFilterColor;
+            colors.selectedColor = isActive ? _activeFilterColor : _inactiveFilterColor;
+            _filterButtons[i].colors = colors;
         }
-
-        ColorBlock colors = button.colors;
-        colors.normalColor = isActive ? _activeFilterColor : _inactiveFilterColor;
-        colors.selectedColor = isActive ? _activeFilterColor : _inactiveFilterColor;
-        button.colors = colors;
     }
 
     private void OnDestroy()
@@ -105,9 +96,6 @@ public class UIInventoryView : MonoBehaviour
         if (_player != null)
         {
             _player.OnInventoryChanged -= HandleInventoryChanged;
-            _player.OnWeaponAdded -= HandleWeaponAdded;
-            _player.OnWeaponRemoved -= HandleWeaponRemoved;
-            _player.OnWeaponChanged -= HandleWeaponChanged;
         }
 
         if (_itemPanel != null)
@@ -115,21 +103,15 @@ public class UIInventoryView : MonoBehaviour
             _itemPanel.OnSlotClicked -= HandleSlotClicked;
         }
 
-        if (_filterAllButton != null)
+        if (_filterButtons != null)
         {
-            _filterAllButton.onClick.RemoveAllListeners();
-        }
-        if (_filterWeaponsButton != null)
-        {
-            _filterWeaponsButton.onClick.RemoveAllListeners();
-        }
-        if (_filterGemsButton != null)
-        {
-            _filterGemsButton.onClick.RemoveAllListeners();
-        }
-        if (_filterRefinesButton != null)
-        {
-            _filterRefinesButton.onClick.RemoveAllListeners();
+            for (int i = 0; i < _filterButtons.Length; i++)
+            {
+                if (_filterButtons[i] != null)
+                {
+                    _filterButtons[i].onClick.RemoveAllListeners();
+                }
+            }
         }
     }
 
@@ -138,90 +120,55 @@ public class UIInventoryView : MonoBehaviour
         RefreshItems();
     }
 
-    private void HandleWeaponAdded(WeaponInstance weapon)
-    {
-        RefreshItems();
-    }
-
-    private void HandleWeaponRemoved(WeaponInstance weapon)
-    {
-        RefreshItems();
-    }
-
-    private void HandleWeaponChanged(WeaponInstance weapon)
-    {
-        RefreshItems();
-    }
-
     private void HandleSlotClicked(UIItemSlot slot)
     {
-        if (slot.Weapon != null)
+        if (slot.Content != null && slot.Content.IsWeapon)
         {
-            TryEquipWeapon(slot.Weapon);
+            TryEquipWeapon(slot.Content.weaponInstance);
         }
     }
 
     private void TryEquipWeapon(WeaponInstance weapon)
     {
-        if (_player.CanEquipWeapon(weapon))
-        {
-            _player.TryEquipWeapon(weapon);
-        }
-        else
-        {
-            Debug.Log($"[UIInventoryView] Cannot equip {weapon.Data.ItemName} - requires level {weapon.Data.requiredPlayerLevel}");
-        }
+        _player.TryEquipWeapon(weapon);
     }
 
     public void RefreshItems()
     {
-        List<object> filteredItems = GetFilteredItems();
+        List<ItemStack> filteredItems = GetFilteredItems();
         _itemPanel.SetItems(filteredItems);
     }
 
-    private List<object> GetFilteredItems()
+    private List<ItemStack> GetFilteredItems()
     {
-        List<object> items = new List<object>();
+        List<ItemStack> items = new List<ItemStack>();
 
-        switch (_currentFilter)
+        foreach (ItemStack stack in _player.Inventory)
         {
-            case FilterType.All:
-                foreach (WeaponInstance weapon in _player.OwnedWeapons)
-                {
-                    items.Add(weapon);
-                }
-                foreach (ItemStack stack in _player.Inventory)
-                {
+            switch (_currentFilter)
+            {
+                case FilterType.All:
                     items.Add(stack);
-                }
-                break;
-
-            case FilterType.Weapons:
-                foreach (WeaponInstance weapon in _player.OwnedWeapons)
-                {
-                    items.Add(weapon);
-                }
-                break;
-
-            case FilterType.Gems:
-                foreach (ItemStack stack in _player.Inventory)
-                {
+                    break;
+                case FilterType.Weapons:
+                    if (stack.IsWeapon)
+                    {
+                        items.Add(stack);
+                    }
+                    break;
+                case FilterType.Gems:
                     if (stack.item is GemData)
                     {
                         items.Add(stack);
                     }
-                }
-                break;
-
-            case FilterType.Refines:
-                foreach (ItemStack stack in _player.Inventory)
-                {
+                    break;
+                case FilterType.Refines:
                     if (stack.item is RefineMaterialData)
                     {
                         items.Add(stack);
                     }
-                }
-                break;
+                    break;
+            }
         }
 
         return items;

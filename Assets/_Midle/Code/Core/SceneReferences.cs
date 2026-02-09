@@ -19,6 +19,7 @@ public class SceneReferences : MonoBehaviour
     [SerializeField] private Image _regionBackground;
 
     [Header("UI")]
+    [SerializeField] private UIManager _uiManager;
     [SerializeField] private UIRegionViewer _uiRegionViewer;
     [SerializeField] private UIRefinementPanel _uiRefinementPanel;
     [SerializeField] private UIInventoryView _uiInventoryView;
@@ -31,6 +32,7 @@ public class SceneReferences : MonoBehaviour
     public Transform EnemySpawnPoint => _enemySpawnPoint;
     public Transform PlayerSpawnPoint => _playerSpawnPoint;
     public Image RegionBackground => _regionBackground;
+    public UIManager UIManager => _uiManager;
     public UIRegionViewer UIRegionViewer => _uiRegionViewer;
     public UIRefinementPanel UIRefinementPanel => _uiRefinementPanel;
     public UIInventoryView UIInventoryView => _uiInventoryView;

@@ -15,6 +15,6 @@ MonoBehaviour:
   regionName: Region
   background: {fileID: 574654863, guid: 22dbf48859fcb4b4ea2e4a68794da561, type: 3}
   requiredPlayerLevel: 4
-  enemies: []
+  enemies:
+  - {fileID: 11400000, guid: b330ef60638a48a41b663fdd8777cb80, type: 2}
   spawnWeights: []
-  Waves: 1

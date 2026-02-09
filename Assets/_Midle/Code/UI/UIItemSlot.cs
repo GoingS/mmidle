@@ -5,13 +5,21 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 
-public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public event Action<UIItemSlot> OnClicked;
+    public event Action<ItemStack> OnDropReceived;
+
     [Header("References")]
     [SerializeField] private Image _iconImage;
     [SerializeField] private TMP_Text _quantityText;
     [SerializeField] private Image _backgroundImage;
+
+    [Header("Behavior")]
+    [SerializeField] private bool _allowDrag = true;
+    [SerializeField] private bool _allowDrop = true;
+    [SerializeField] private bool _allowClick = true;
+    [SerializeField] private bool _showTooltip = true;
 
     [Header("Empty State")]
     [SerializeField] private Sprite _emptySprite;
@@ -23,10 +31,12 @@ public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHand
     private Color _originalColor;
 
     private Coroutine _shineCoroutine;
+    private CanvasGroup _canvasGroup;
+    private bool _isDragging;
 
     public bool IsEmpty { get; private set; } = true;
-    public WeaponInstance Weapon { get; private set; }
-    public ItemStack ItemStack { get; private set; }
+    public ItemStack Content { get; private set; }
+    public bool CanReceiveDrop => _allowDrop;
 
     private void Awake()
     {
@@ -36,50 +46,25 @@ public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHand
         }
 
         Image targetImage = _backgroundImage != null ? _backgroundImage : _iconImage;
-        _originalColor = targetImage.color;
-
         if (targetImage != null)
         {
+            _originalColor = targetImage.color;
             targetImage.raycastTarget = true;
         }
+
+        _canvasGroup = GetComponent<CanvasGroup>();
+        if (_canvasGroup == null)
+        {
+            _canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+        _canvasGroup.blocksRaycasts = true;
 
         SetEmpty();
     }
 
-    public void SetWeapon(WeaponInstance weapon, bool playShine = false)
+    public void SetContent(ItemStack stack, bool playShine = false)
     {
-        Weapon = weapon;
-        ItemStack = null;
-        IsEmpty = weapon == null;
-
-        if (IsEmpty)
-        {
-            SetEmpty();
-            return;
-        }
-
-        if (_iconImage != null)
-        {
-            _iconImage.sprite = weapon.Data.Icon;
-            _iconImage.color = Color.white;
-        }
-
-        if (_quantityText != null)
-        {
-            _quantityText.text = $"+{weapon.RefineLevel}";
-            _quantityText.gameObject.SetActive(weapon.RefineLevel > 0);
-        }
-
-        if (playShine)
-        {
-            PlayShineAnimation();
-        }
-    }
-
-    public void SetItem(ItemStack stack, bool playShine = false)
-    {
-        ItemStack = stack;
-        Weapon = null;
+        Content = stack;
         IsEmpty = stack == null || stack.item == null;
 
         if (IsEmpty)
@@ -90,18 +75,22 @@ public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHand
 
         if (_iconImage != null)
         {
-            _iconImage.sprite = stack.item.Icon;
+            _iconImage.sprite = stack.Icon;
             _iconImage.color = Color.white;
-        }
-        else
-        {
-            Debug.LogWarning($"[UIItemSlot] Cannot set item {stack.item.ItemName} - _iconImage is null!");
         }
 
         if (_quantityText != null)
         {
-            _quantityText.text = stack.quantity > 1 ? stack.quantity.ToString() + "x" : "";
-            _quantityText.gameObject.SetActive(stack.quantity > 1);
+            if (stack.IsWeapon)
+            {
+                _quantityText.text = $"+{stack.weaponInstance.RefineLevel}";
+                _quantityText.gameObject.SetActive(stack.weaponInstance.RefineLevel > 0);
+            }
+            else
+            {
+                _quantityText.text = stack.quantity > 1 ? stack.quantity.ToString() + "x" : "";
+                _quantityText.gameObject.SetActive(stack.quantity > 1);
+            }
         }
 
         if (playShine)
@@ -112,8 +101,7 @@ public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHand
 
     public void SetEmpty()
     {
-        Weapon = null;
-        ItemStack = null;
+        Content = null;
         IsEmpty = true;
 
         if (_iconImage != null)
@@ -129,29 +117,40 @@ public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHand
         }
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    public void ReceiveDrop(ItemStack content)
     {
-        if (!IsEmpty)
-        {
-            OnClicked?.Invoke(this);
-        }
-    }
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (IsEmpty || UITooltipManager.Instance == null)
+        if (!_allowDrop || content == null)
         {
             return;
         }
 
-        if (Weapon != null)
+        OnDropReceived?.Invoke(content);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (!_allowClick || IsEmpty)
         {
-            UITooltipManager.Instance.ShowForWeapon(Weapon);
+            return;
         }
-        else if (ItemStack != null)
+
+        OnClicked?.Invoke(this);
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (!_showTooltip || IsEmpty || UITooltipManager.Instance == null)
         {
-            UITooltipManager.Instance.ShowForItem(ItemStack);
+            return;
         }
+
+        if (UIDragManager.Instance != null && UIDragManager.Instance.IsDragging)
+        {
+            return;
+        }
+
+        RectTransform anchor = transform as RectTransform;
+        UITooltipManager.Instance.ShowForContent(Content, anchor);
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -160,6 +159,62 @@ public class UIItemSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHand
         {
             UITooltipManager.Instance.Hide();
         }
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        _isDragging = false;
+
+        if (!_allowDrag || IsEmpty)
+        {
+            return;
+        }
+
+        if (UITooltipManager.Instance != null)
+        {
+            UITooltipManager.Instance.Hide();
+        }
+
+        if (UIDragManager.Instance == null)
+        {
+            return;
+        }
+
+        _isDragging = true;
+        _canvasGroup.blocksRaycasts = false;
+
+        Sprite icon = _iconImage != null ? _iconImage.sprite : null;
+        UIDragManager.Instance.BeginDrag(icon, Content);
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (!_isDragging)
+        {
+            return;
+        }
+
+        if (UIDragManager.Instance != null)
+        {
+            UIDragManager.Instance.UpdateDrag(eventData.position);
+        }
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        if (!_isDragging)
+        {
+            return;
+        }
+
+        _isDragging = false;
+
+        if (UIDragManager.Instance != null)
+        {
+            UIDragManager.Instance.EndDrag(eventData);
+        }
+
+        _canvasGroup.blocksRaycasts = true;
     }
 
     public void PlayShineAnimation()
