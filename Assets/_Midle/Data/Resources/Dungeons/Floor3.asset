@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec33b710db779964aa1001d1abe7403f, type: 3}
+  m_Name: Floor3
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonFloorData
+  floorNumber: 3
+  floorName: Dark
+  enemyPool:
+  - {fileID: 11400000, guid: d1d72a9342420154f8e1845a7c1823a7, type: 2}
+  - {fileID: 11400000, guid: 405435c7343df1247bec593840cec5e0, type: 2}
+  bossEnemy: {fileID: 11400000, guid: 56f097c9d842c924c892d8019f767b9a, type: 2}
+  unlockedRegions:
+  - {fileID: 11400000, guid: 02bb3b78027f1e54abc63f900227add1, type: 2}

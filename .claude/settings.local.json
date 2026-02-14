@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__UnityMCP__manage_scene",
+      "mcp__UnityMCP__batch_execute",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "mcp__UnityMCP__create_script",
+      "mcp__UnityMCP__read_console",
+      "mcp__UnityMCP__manage_asset",
+      "mcp__UnityMCP__refresh_unity",
+      "Bash(powershell -Command \"Get-Process | Where-Object { $_Name -like ''*Unity*'' } | Select-Object Id, ProcessName, Path\")",
+      "Bash(tasklist:*)",
+      "Bash(cmd //c \"tasklist | findstr Unity\")",
+      "Bash(cmd:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:pixellab.ai)",
+      "WebFetch(domain:api.pixellab.ai)",
+      "Bash(curl:*)",
+      "Bash(powershell -Command \"$input | ConvertFrom-Json | Select-Object -ExpandProperty image | Select-Object -ExpandProperty base64 | Set-Content -Path ''E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\UIPanel_Frame.txt''; [System.Convert]::FromBase64String\\(\\(Get-Content ''E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\UIPanel_Frame.txt''\\)\\) | Set-Content -Path ''E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\UIPanel_Frame.png'' -Encoding Byte\")",
+      "Bash(powershell -Command:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\decode.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"E:\\\\Projects\\\\Midle\\\\Assets\\\\_Midle\\\\UI\\\\Generated\\\\decode_all.ps1\")"
+    ]
+  }
+}

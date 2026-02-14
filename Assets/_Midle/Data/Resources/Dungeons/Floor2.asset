@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec33b710db779964aa1001d1abe7403f, type: 3}
+  m_Name: Floor2
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonFloorData
+  floorNumber: 2
+  floorName: Cave
+  enemyPool:
+  - {fileID: 11400000, guid: bdd13b19a5ca4bf4e858f0acfc7a3952, type: 2}
+  - {fileID: 11400000, guid: e895d4b3a3251b140906b8c9c89f2c1b, type: 2}
+  bossEnemy: {fileID: 11400000, guid: 55280423a0c58704da3b026dfabca6e5, type: 2}
+  unlockedRegions:
+  - {fileID: 11400000, guid: 078f4751201473645ab6868b4a999825, type: 2}
+  - {fileID: 11400000, guid: 02bb3b78027f1e54abc63f900227add1, type: 2}
